@@ -1,0 +1,1 @@
+package com.example.roombooking.event; public record BookingCancelledEvent(Long bookingId, Long userId){}

@@ -1,0 +1,32 @@
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: room_booking
+      POSTGRES_USER: room_user
+      POSTGRES_PASSWORD: room_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U room_user -d room_booking"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/room_booking
+      SPRING_DATASOURCE_USERNAME: room_user
+      SPRING_DATASOURCE_PASSWORD: room_password
+      JWT_SECRET: "roomBookingServiceJwtSecretForStageTwoChecks2026RoomBookingServiceJwtSecret"
+    ports:
+      - "8080:8080"
+
+volumes:
+  pgdata:
